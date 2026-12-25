@@ -1,6 +1,6 @@
 # Zippto Night Owl | Can each shift pay for itself?
 
-[Interactive dashboard](https://zippto-night-owl-8w-4931.thankfulmesa256.chatgpt.site) · [Hosted PDF](https://zippto-night-owl-8w-4931.thankfulmesa256.chatgpt.site/Report.pdf)
+[Live Streamlit dashboard](https://zippto-night-owl-ravi567.streamlit.app/) · [Backup dashboard](https://zippto-night-owl-8w-4931.thankfulmesa256.chatgpt.site) · [Hosted PDF](https://zippto-night-owl-8w-4931.thankfulmesa256.chatgpt.site/Report.pdf)
 
 [Decision memo](CFO.pdf) · [Report](Report.pdf) · [12 answers with executable SQLite](Answers.md) · [Walkthrough](Walkthrough.md)
 

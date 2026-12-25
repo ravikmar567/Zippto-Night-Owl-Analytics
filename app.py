@@ -16,7 +16,7 @@ for box,key,label in zip(cols,['city','band','week','arm'],['City','Shift','Laun
 def metrics(d):
  return pd.Series({'Orders':len(d),'GMV':d.gmv.sum(),'AOV':d.gmv.mean(),'CM/order':d.cm.mean(),'Repeat %':100*d.buyer.value_counts().ge(2).mean(),'On time %':100*d.ontime.mean()})
 m=metrics(x)
-for i,(box,(label,val)) in enumerate(zip(st.columns(6),m.items())):
+for i,(box,(label,val)) in enumerate(zip(st.columns([1,1.6,1,1,1,1]),m.items())):
  box.metric(label,f'{val:,.0f}' if i<2 else f'{val:,.2f}',border=True)
 st.caption('Repeat counts buyers with 2+ orders within the selection. Fixed costs stay allocated to the original store-night.')
 st.subheader(f"Contribution after store costs   ·   ₹{x.cm.sum():,.0f}")

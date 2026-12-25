@@ -85,7 +85,7 @@ block(450,'Legacy POS uses the Z suffix. App times are already IST. Conversion c
 block(530,'Store mapping resolves BLR, Bangalore, Bombay, Gurgaon, Hyd and lower-case forms. Once city and time are canonical, repeated IDs agree across business fields. Strip the -R suffix from negative events and attach their absolute value to the original order. All match.')
 block(616,'The 18,921 blank delivery durations belong to cancellations and refunds. Keep the 280,899 blank promo codes as missing and use numeric discounts. On-time includes equality to promised minutes.')
 sub(692,'AI judgment   /   review trail')
-block(719,'AI drafted the queries and cleaning pipeline. Its first duplicate check used exact raw matches and found only 1,133. Comparing repeated IDs exposed another 2,569 copies with differing representations. A uniqueness assertion after normalization and a separate raw ID count now agree. The fixed-cost check reconciles to 2,060,800.')
+block(719,'AI wrote and ran the analysis, built the app and drafted the report. Its first duplicate check used exact raw matches and found only 1,133. Comparing repeated IDs exposed another 2,569 copies with differing representations. A uniqueness assertion after normalization and a separate raw ID count now agree. The fixed-cost check reconciles to 2,060,800.')
 p.showPage()
 head(6,'PLANNING','Four weeks at current pricing')
 sub(150,'Use 14,152 orders as a staffing baseline')
@@ -97,4 +97,32 @@ block(526,'Eight observations provide little evidence about seasonality. The fou
 sub(617,'What would change the decision?')
 block(646,'At constant volume, recovering 21.52 per order would erase the average loss. Recovering the entire waived fee on the observed free orders would bring back only 393,850, leaving a 237,663 shortfall even before any demand response. A fee change alone is unlikely to cover all shifts.')
 block(740,'Next test fewer staffed stores in matched catchments. Compare total contribution per catchment, including daytime shifts and travel costs. Predefine the stop rule before reviewing results.')
-p.showPage();p.save()
+p.showPage()
+import textwrap
+items=[line.split(' | ') for line in open('Answers.md') if line[0].isdigit()]
+queries=[s.strip() for s in open('answers.sql').read().split(';') if s.strip()]
+labels=['Delivered orders across all 16 weeks','Net GMV by city, highest first (INR)','Night share of deliveries (%)','Average gross order value (INR)','On-time deliveries (%)','Contribution per delivery (INR)','Lowest city contribution per night order (INR)','Night buyers with two or more night orders (%)','Refunded GMV as a share of gross GMV (%)','Duplicate rows removed','Raw rows with UTC timestamps','Night orders per assigned user and relative lift']
+assert len(items)==len(queries)==12
+for page,start in [(7,0),(8,6)]:
+ head(page,'SQL ANSWER TABLE','Business questions  '+('01 - 06' if page==7 else '07 - 12'))
+ block(140,'The live view covers delivered orders from 28 September 2026 in IST. The orders table covers all 16 weeks. The raw table preserves input rows. The users table includes all assignments.')
+ y=202
+ for i in range(start,start+6):
+  _,result,sql=items[i]
+  assert sql.strip().strip(chr(96))==queries[i]
+  txt(44,y,f'{i+1:02}    '+labels[i],12,mint,True)
+  y+=20
+  if i==1:
+   result=' / '.join(f'{j}. {v.split()[0]} {float(v.split()[1].replace(",","")):,.2f}' for j,v in enumerate(result.split(' / '),1))
+  if i in [0,9,10]:result=f'{int(result):,}'
+  if i==11:
+   f,c,l=result.split()
+   result=f'Free {f}     /     Control {c}     /     Lift +{l}%'
+  for line in simpleSplit(result,'Helvetica-Bold',11,495):
+   txt(44,y,line,11,ink,True);y+=16
+  for line in textwrap.wrap(queries[i]+';',91,break_long_words=False):
+   p.setFont('Courier',9);p.setFillColor(grey);p.drawString(44,842-y,line);y+=13
+  y+=29
+ assert y<825,y
+ p.showPage()
+p.save()

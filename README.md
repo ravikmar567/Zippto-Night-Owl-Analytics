@@ -1,6 +1,6 @@
 # Zippto Night Owl | Can each shift pay for itself?
 
-[Live Streamlit dashboard](https://zippto-night-owl-ravi567.streamlit.app/) · [Backup dashboard](https://zippto-night-owl-8w-4931.thankfulmesa256.chatgpt.site) · [Hosted PDF](https://zippto-night-owl-8w-4931.thankfulmesa256.chatgpt.site/Report.pdf)
+[Live Streamlit dashboard](https://zippto-night-owl-ravi567.streamlit.app/) · [Backup dashboard](https://zippto-night-owl-8w-4931.thankfulmesa256.chatgpt.site) · [Hosted PDF](https://github.com/ravikmar567/Zippto-Night-Owl-Analytics/blob/main/Report.pdf)
 
 [Decision memo](CFO.pdf) · [Report](Report.pdf) · [12 answers with executable SQLite](Answers.md) · [Walkthrough](Walkthrough.md)
 
@@ -34,4 +34,4 @@ The build creates in-memory SQLite tables raw (ID, UTC flag), orders (clean deli
 - period.csv, cities.csv, hours.csv and weeks.csv contain order means except orders and total_cm. Hour is local hour of placement. Missing hour combinations have no deliveries.
 - experiment.csv reports user-level estimates, free minus control, 95% intervals and two-sided p-values. Conversion is in percentage points. Signup days measures tenure at assignment. Late minus early compares weekly averages across halves.
 - dashboard.csv.gz excludes source customer IDs, rider IDs, exact timestamps and order IDs. Stable pseudonymous buyer keys support repeat counts. Filters retain original shift allocations.
-- build.py prints raw quality diagnostics, day comparison, relative lift bounds and rolling forecast errors. report.py renders the memo and six-page report. AI review and limitations appear on page 5.
+- build.py prints raw quality diagnostics, day comparison, relative lift bounds and rolling forecast errors. report.py renders the memo and eight-page report. AI review and limitations appear on page 5.

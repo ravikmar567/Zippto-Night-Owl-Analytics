@@ -1,0 +1,12 @@
+SELECT COUNT(*) FROM orders;
+SELECT city, ROUND(SUM(gmv-refund),2) AS net_gmv FROM live GROUP BY city ORDER BY net_gmv DESC;
+SELECT 100*AVG(band='Night') FROM live;
+SELECT band,AVG(gmv) FROM live GROUP BY band;
+SELECT band,100*AVG(ontime) FROM live GROUP BY band;
+SELECT band,AVG(cm) FROM live GROUP BY band;
+SELECT city,AVG(cm) AS margin FROM live WHERE band='Night' GROUP BY city ORDER BY margin LIMIT 1;
+SELECT 100*AVG(k>=2) FROM (SELECT customer_id,COUNT(*) k FROM live WHERE band='Night' GROUP BY customer_id);
+SELECT band,100*SUM(refund)/SUM(gmv) FROM live GROUP BY band;
+SELECT COUNT(*)-COUNT(DISTINCT id) FROM raw;
+SELECT SUM(utc) FROM raw;
+WITH rates AS (SELECT experiment_group g,1.0*COUNT(order_id)/COUNT(DISTINCT u.customer_id) r FROM users u LEFT JOIN live l ON l.customer_id=u.customer_id AND band='Night' GROUP BY g) SELECT f.r,c.r,100*(f.r/c.r-1) FROM rates f,rates c WHERE f.g='free_delivery' AND c.g='control';

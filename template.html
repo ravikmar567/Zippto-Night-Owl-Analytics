@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Zippto • Night Owl</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f1f5f7;color:#12273d;font:15px system-ui}main,header>div{max-width:1130px;margin:auto;padding:26px}header{background:#102540;color:white}h1{font-size:clamp(30px,5vw,54px);letter-spacing:-2px;margin:16px 0}small,header a{color:#82e6ce;letter-spacing:1px;font-weight:bold}a{float:right}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:20px}article,aside{padding:18px;background:white;border-radius:14px;border:1px solid #dee6eb;overflow:auto}b{display:block;font-size:23px;margin-top:10px;letter-spacing:-.8px}select{width:100%;background:white;font:inherit;color:inherit;border:1px solid #bccbd4;padding:10px;border-radius:8px;margin-top:6px}table{width:100%;text-align:right;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px;border-bottom:1px solid #edf1f2}td:first-child,th:first-child{text-align:left}h2{font-size:18px;margin:0 0 18px}p{line-height:1.6}i{display:block;height:12px;border-radius:3px}.line{display:grid;grid-template-columns:95px 1fr 75px;align-items:center;margin:11px 0}.line span{text-align:right}#plots{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}#by{width:155px;float:right;margin:0}label{font-weight:600;font-size:14px}footer{padding:18px 0;color:#475f71}button{background:#076a64;color:white;padding:10px;border:none;border-radius:8px;cursor:pointer}
+</style>
+<header><div><small>ZIPPTO　 /　 FINANCE</small><a href="Report.pdf">Read report ↗</a><h1>Night Owl</h1>28 Sep – 22 Nov 2026　 /　 Delivered orders　 /　 IST</div></header>
+<main><section id=filters></section><section id=cards>Loading deliveries…</section><section id=plots></section><aside><select id=by aria-label="Breakdown"><option value=5>Store</option><option value=3>Hour</option><option value=0>City</option><option value=1>Week</option><option value=2>Assignment</option></select><h2>Drill-down</h2><div id=detail></div></aside><footer>INR • Night covers 00:00–03:59 IST. Repeat is the share of buyers with at least two deliveries in the selection. Store costs stay allocated to the original shift. Assignment splits are descriptive.</footer></main>
+<script>
+const el=id=>document.getElementById(id),fmt=(v,d=0)=>v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}),names=['Orders','GMV','AOV','CM / order','Repeat %','On time %']
+let data=[]
+function calc(rows){
+let n=rows.length,g=0,c=0,t=0,b=new Set,r=new Set
+for(let x of rows){g+=x[6];c+=x[7];t+=x[8];if(b.has(x[10]))r.add(x[10]);b.add(x[10])}
+return [n,g,g/n,c/n,100*r.size/b.size,100*t/n]}
+function group(rows,k){let m=new Map;for(let x of rows){let key=x[k];if(!m.has(key))m.set(key,[]);m.get(key).push(x)}
+return [...m].sort(([a],[b])=>String(a).localeCompare(String(b),'en',{numeric:true})).map(([a,b])=>[a,calc(b)])}
+function chart(rows,k,j,title){
+let v=group(rows,k),max=Math.max(...v.map(x=>Math.abs(x[1][j])),1)
+return '<article><h2>'+title+'</h2>'+v.map(([name,m])=>'<div class=line>'+(k?'Week ':'')+name+'<div><i style="background:'+(m[j]<0?'#d65e43':'#108478')+';width:'+100*Math.abs(m[j])/max+'%"></i></div><span>'+fmt(m[j],j?2:0)+'</span></div>').join('')+'</article>'}
+function render(){
+let f=[...document.querySelectorAll('#filters select')],x=data.filter(r=>f.every(s=>!s.value||r[s.dataset.key]==s.value))
+el('cards').innerHTML=calc(x).map((v,i)=>'<article>'+names[i]+'<b style="color:'+(v<0?'#bd412b':'#102540')+'">'+fmt(v,i<2?0:2)+'</b></article>').join('')
+el('plots').innerHTML=chart(x,0,3,'Contribution per order · INR')+chart(x,1,0,'Weekly orders')
+el('detail').innerHTML='<table><tr><th>Group</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+group(x,el('by').value).map(([a,m])=>'<tr><td>'+a+'</td>'+m.map((v,i)=>'<td>'+fmt(v,i<2?0:2)+'</td>').join('')+'</tr>').join('')+'</table>'}
+async function start(){
+let bytes=Uint8Array.from(atob('PAYLOAD'),c=>c.charCodeAt(0))
+let csv=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+data=csv.trim().split('\n').slice(1).map(l=>l.split(',').map((v,i)=>i>=6?Number(v):v))
+for(let [k,label] of [[0,'City'],[4,'Shift'],[1,'Week'],[2,'Assignment']]){
+el('filters').innerHTML+='<label>'+label+'<select data-key="'+k+'"><option value="">All</option>'+[...new Set(data.map(r=>r[k]))].sort().map(v=>'<option '+(v=='Night'?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'}
+document.onchange=render;render()}
+start()
+</script></html>
